@@ -1,0 +1,153 @@
+{% extends 'layout.html' %}
+
+{% block title %}Informatics Page{% endblock %}
+
+{% block content %}
+<!-- Main Glassmorphic Panel -->
+<div class="glass-panel" id="main-leaderboard-panel">
+    <div class="panel-header">
+        <h1 class="panel-title" style="color: var(--accent);">Informatics Page</h1>
+        
+        <!-- Search and Filters -->
+        <div class="search-filter-bar">
+            <div class="search-input-wrapper">
+                <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <input type="text" id="leaderboard-search" class="search-input" placeholder="Search by name or ID..." aria-label="Search contestants">
+            </div>
+            
+            <select id="filter-year" class="filter-select" aria-label="Filter by Year">
+                <option value="">All Years</option>
+                {% for year in years %}
+                    <option value="{{ year }}">{{ year }}</option>
+                {% endfor %}
+            </select>
+            
+            <select id="filter-award" class="filter-select" aria-label="Filter by Award">
+                <option value="">All Awards</option>
+                <option value="Gold">Gold</option>
+                <option value="Silver">Silver</option>
+                <option value="Bronze">Bronze</option>
+                <option value="None">No Award</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Leaderboard Table -->
+    <div class="table-responsive">
+        <table class="contest-table" id="leaderboard-table">
+            <thead>
+                <tr>
+                    <th scope="col">Year</th>
+                    <th scope="col">Contestant</th>
+                    <th scope="col">Score (Abs)</th>
+                    <th scope="col">Score (Rel)</th>
+                    <th scope="col">Rank (Abs)</th>
+                    <th scope="col">Rank (Rel)</th>
+                    <th scope="col">Award</th>
+                </tr>
+            </thead>
+            <tbody id="leaderboard-tbody">
+                {% for entry in entries %}
+                    <tr class="leaderboard-row" 
+                        data-year="{{ entry.year }}" 
+                        data-name="{{ entry.contestant_name | lower }}" 
+                        data-id="{{ entry.contestant_id }}" 
+                        data-award="{{ entry.award or 'None' }}">
+                        <td>{{ entry.year }}</td>
+                        <td>
+                            <a href="https://stats.ioinformatics.org/people/{{ entry.contestant_id }}" 
+                               class="contestant-link" 
+                               target="_blank" 
+                               rel="noopener noreferrer" 
+                               title="View IOI Stats for {{ entry.contestant_name }}">
+                                <span class="contestant-name-cell">{{ entry.contestant_name }}</span>
+                            </a>
+                            <span class="contestant-id-badge" title="Contestant ID">ID: {{ entry.contestant_id }}</span>
+                        </td>
+                        <td>{{ entry.score_abs if entry.score_abs is not none else 'N/A' }}</td>
+                        <td>{{ entry.score_rel or 'N/A' }}</td>
+                        <td>{{ entry.rank_abs or 'N/A' }}</td>
+                        <td>{{ entry.rank_rel or 'N/A' }}</td>
+                        <td>
+                            {% if entry.award %}
+                                {% set award_lower = entry.award.lower() %}
+                                {% if 'gold' in award_lower %}
+                                    <span class="award-badge gold">{{ entry.award }}</span>
+                                {% elif 'silver' in award_lower %}
+                                    <span class="award-badge silver">{{ entry.award }}</span>
+                                {% elif 'bronze' in award_lower %}
+                                    <span class="award-badge bronze">{{ entry.award }}</span>
+                                {% else %}
+                                    <span class="award-badge none">{{ entry.award }}</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="award-badge none">None</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr id="empty-table-row">
+                        <td colspan="7">
+                            <div class="empty-state">
+                                <svg width="48" height="48" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                </svg>
+                                <p>No contest records found in the database.</p>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('leaderboard-search');
+        const filterYear = document.getElementById('filter-year');
+        const filterAward = document.getElementById('filter-award');
+        const rows = document.querySelectorAll('.leaderboard-row');
+        
+        function filterTable() {
+            const query = searchInput.value.toLowerCase().trim();
+            const yearVal = filterYear.value;
+            const awardVal = filterAward.value;
+            
+            rows.forEach(row => {
+                const name = row.getAttribute('data-name');
+                const id = row.getAttribute('data-id');
+                const year = row.getAttribute('data-year');
+                const award = row.getAttribute('data-award');
+                
+                const matchesSearch = !query || name.includes(query) || id.includes(query);
+                const matchesYear = !yearVal || year === yearVal;
+                
+                // Award match logic: if filter is 'None', it should match 'None' or any award not in Gold, Silver, Bronze
+                let matchesAward = true;
+                if (awardVal) {
+                    if (awardVal === 'None') {
+                        matchesAward = (award === 'None' || (!award.includes('Gold') && !award.includes('Silver') && !award.includes('Bronze')));
+                    } else {
+                        matchesAward = award.includes(awardVal);
+                    }
+                }
+                
+                if (matchesSearch && matchesYear && matchesAward) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+        
+        searchInput.addEventListener('input', filterTable);
+        filterYear.addEventListener('change', filterTable);
+        filterAward.addEventListener('change', filterTable);
+    });
+</script>
+{% endblock %}

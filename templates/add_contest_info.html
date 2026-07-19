@@ -1,0 +1,113 @@
+{% extends 'layout.html' %}
+
+{% block title %}Add Contest Entry - Informatics Page{% endblock %}
+
+{% block content %}
+<div class="glass-panel" style="max-width: 700px; margin: 0 auto;" id="add-contest-info-panel">
+    <div class="form-header">
+        <h1 class="panel-title">Add Contest Entry</h1>
+    </div>
+
+    <form action="{{ url_for('add_contest_info') }}" method="POST" id="add-contest-info-form">
+        <!-- Contestant Selector -->
+        <div class="form-group">
+            <label for="contestant_id" class="form-label">Contestant <span style="color: var(--danger);">*</span></label>
+            <select id="contestant_id" name="contestant_id" class="form-select" required>
+                <option value="" disabled selected>-- Select a Contestant --</option>
+                {% for contestant in contestants %}
+                    <option value="{{ contestant.id }}">{{ contestant.name }} (ID: {{ contestant.id }})</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-row">
+            <!-- Year -->
+            <div class="form-group">
+                <label for="year" class="form-label">Year <span style="color: var(--danger);">*</span></label>
+                <input type="number" 
+                       id="year" 
+                       name="year" 
+                       class="form-input" 
+                       placeholder="e.g. 2025"
+                       min="1989" 
+                       max="2099" 
+                       required>
+            </div>
+
+            <!-- Absolute Score -->
+            <div class="form-group">
+                <label for="score_abs" class="form-label">Absolute Score</label>
+                <input type="number" 
+                       id="score_abs" 
+                       name="score_abs" 
+                       class="form-input" 
+                       placeholder="e.g. 483.50" 
+                       step="0.01" 
+                       min="0">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <!-- Relative Score -->
+            <div class="form-group">
+                <label for="score_rel" class="form-label">Relative Score (%)</label>
+                <input type="text" 
+                       id="score_rel" 
+                       name="score_rel" 
+                       class="form-input" 
+                       placeholder="e.g. 80.58%" 
+                       pattern="^\d+(\.\d+)?%$"
+                       title="Please enter a percentage (e.g. 80.58%)">
+            </div>
+
+            <!-- Award -->
+            <div class="form-group">
+                <label for="award" class="form-label">Award</label>
+                <select id="award" name="award" class="form-select">
+                    <option value="">None</option>
+                    <option value="Gold">Gold</option>
+                    <option value="Silver">Silver</option>
+                    <option value="Bronze">Bronze</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <!-- Absolute Rank -->
+            <div class="form-group">
+                <label for="rank_abs" class="form-label">Absolute Rank</label>
+                <input type="text" 
+                       id="rank_abs" 
+                       name="rank_abs" 
+                       class="form-input" 
+                       placeholder="e.g. 11/330"
+                       pattern="^\d+\/\d+$"
+                       title="Please enter rank as rank/total (e.g. 11/330)">
+            </div>
+
+            <!-- Relative Rank -->
+            <div class="form-group">
+                <label for="rank_rel" class="form-label">Relative Rank (%)</label>
+                <input type="text" 
+                       id="rank_rel" 
+                       name="rank_rel" 
+                       class="form-input" 
+                       placeholder="e.g. 96.97%"
+                       pattern="^\d+(\.\d+)?%$"
+                       title="Please enter a percentage (e.g. 96.97%)">
+            </div>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="form-actions">
+            <a href="{{ url_for('index') }}" class="btn btn-secondary" id="btn-cancel-add-contest-info">Cancel</a>
+            <button type="submit" class="btn btn-primary" id="btn-submit-add-contest-info">
+                <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="vertical-align: middle;">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                </svg>
+                Save Entry
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

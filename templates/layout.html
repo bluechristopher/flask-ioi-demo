@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="IOI Singapore Contestant Registry and Leaderboard. Track contest information, scores, ranks, and awards of Singaporean contestants in the International Olympiad in Informatics.">
+    <title>{% block title %}Informatics Page{% endblock %}</title>
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏆</text></svg>">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <nav>
+                <ul class="nav-links">
+                    <li>
+                        <a href="{{ url_for('index') }}" 
+                           class="nav-link {% if request.path == url_for('index') %}active{% endif %}" 
+                           id="nav-home-link">
+                           Table View
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('add_contestant') }}" 
+                           class="nav-link {% if request.path == url_for('add_contestant') %}active{% endif %}" 
+                           id="nav-add-contestant-link">
+                           + Contestant
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('add_contest_info') }}" 
+                           class="nav-link {% if request.path == url_for('add_contest_info') %}active{% endif %}" 
+                           id="nav-add-contest-info-link">
+                           + Contest Entry
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages" id="flash-messages-container">
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}" role="alert" id="flash-message-{{ loop.index }}">
+                            <span>{{ message }}</span>
+                            <button type="button" class="btn-close" style="background: none; border: none; color: inherit; cursor: pointer; font-size: 1.1rem; line-height: 1;" onclick="this.parentElement.style.display='none';">&times;</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Core Page Content -->
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2026 IOI Singapore Registry. Designed for local development and Cloud Run deployment.</p>
+        </div>
+    </footer>
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>
